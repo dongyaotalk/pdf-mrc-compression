@@ -2,9 +2,9 @@
 
 [简体中文](README.md) · [Skill instructions](SKILL.md) · [Releases](https://github.com/dongyaotalk/pdf-mrc-compression/releases)
 
-Current version: **[v0.3.0](https://github.com/dongyaotalk/pdf-mrc-compression/releases/tag/v0.3.0)** · [Download ZIP](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.3.0/pdf-mrc-compression-0.3.0.zip) · [SHA256SUMS](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.3.0/SHA256SUMS)
+Current version: **[v0.4.0](https://github.com/dongyaotalk/pdf-mrc-compression/releases/tag/v0.4.0)** · [Download ZIP](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.4.0/pdf-mrc-compression-0.4.0.zip) · [SHA256SUMS](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.4.0/SHA256SUMS)
 
-**New in v0.3.0: scanned-book workflows.** Explicit JSON plans now support page geometry, native-grid G4/generic JBIG2 with sparse-gray protection, bookmarks/page labels, and bounded cleanup. Validation follows the operation; continuous edits can reuse a verified visible baseline backup. See the [book workflow](references/book-workflow.md) and [changelog](CHANGELOG.md).
+**v0.4.0 adds text mask comparisons.** Compare fixed, Otsu and Wolf thresholds on the same crop. Inspect thin strokes, punctuation and counters before reusing a plan. See the [tuning guide](references/text-tuning.md) and [changelog](CHANGELOG.md).
 
 A Codex skill for scanned-PDF MRC compression, image repairs, and measured tradeoffs between size, fidelity, and rendering speed. Instructions and detailed references are in Chinese; Python CLIs provide English help and diagnostics.
 
@@ -22,8 +22,8 @@ git clone https://github.com/dongyaotalk/pdf-mrc-compression.git \
   "${CODEX_HOME:-$HOME/.codex}/skills/pdf-mrc-compression"
 ```
 
-Alternatively, download the [v0.3.0 ZIP](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.3.0/pdf-mrc-compression-0.3.0.zip), verify it
-against [SHA256SUMS](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.3.0/SHA256SUMS), and extract its `pdf-mrc-compression` directory into your
+Alternatively, download the [v0.4.0 ZIP](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.4.0/pdf-mrc-compression-0.4.0.zip), verify it
+against [SHA256SUMS](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.4.0/SHA256SUMS), and extract its `pdf-mrc-compression` directory into your
 skills directory. Reopen Codex and invoke it in a new chat:
 
 ```text
@@ -42,6 +42,17 @@ See the [Chinese README](README.md) for PowerShell installation commands.
   Existing Python and native dependencies do not need to be downloaded again.
 - Reopen Codex and use the skill in a new chat. Existing PDFs, historical backups,
   and encoding caches are not automatically moved or deleted.
+
+## Try the light Song typeface preset
+
+Existing PDF commands keep their previous behavior. Install NumPy in the skill environment for this optional tool. Start with an upright grayscale or sRGB image. Adjust the left, top, right and bottom pixel coordinates to enclose dark text on a light background. Keep the detail inside that box. Choose a new output directory.
+
+```bash
+python -m pip install "numpy>=1.23"
+python scripts/tune_text.py page.png work/sample --box 100 100 700 300 --detail 120 120 240 220 --plan references/light-song.json
+```
+
+Inspect `comparison.png` from top to bottom, starting with the original. The [preset](references/light-song.json) produces a 1-bit mask and a JSON report. The tool leaves PDF assembly to a separate step. Validate the preset on other pages before applying it widely.
 
 ## Example prompts
 
@@ -178,6 +189,7 @@ Additional plan-based tools (all physical page numbers are **1-based**):
 | Tool | Scope |
 |---|---|
 | `normalize_pages.py` | Aspect-fit page size, explicit single-scan placement repair; no image resampling |
+| [`tune_text.py`](references/text-tuning.md) | Compare fixed, Otsu and Wolf text masks on selected regions (requires NumPy) |
 | `compress_scans.py` | Selected native scans, G4/generic JBIG2, bounded sparse-gray protection |
 | `set_navigation.py` | Explicit bookmarks and/or label segments; omitted structures stay intact |
 | `cleanup_outputs.py` | Keep PDFs and named notes; preview by default, `--apply` to delete; backups need explicit selection |

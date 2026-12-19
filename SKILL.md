@@ -62,6 +62,7 @@ python scripts/cleanup_outputs.py books --plan cleanup.json
 
 - `audit_pdf.py`：只读资源与页面审计；资源可达不等于可见，不能据此自动删除内容。
 - `normalize_pages.py`：等比适配纸张，不重采样原图；显式单扫描修复计划可改放置/方向。复杂裁切、注释外观、表单需专门适配，工具会拒绝。
+- 文字断笔、粘连、浅字或要求 CEP 式微调时，读 [文字二值化试调](references/text-tuning.md)，用 `tune_text.py` 在已确认的深字浅底区域比较固定阈值、Otsu、Wolf 与细横增强。浅色宋体试用[细笔预设](references/light-song.json)。先核对细笔、字腔和标点，再决定是否复用参数。
 - `compress_scans.py`：处理选定的单扫描资源、G4/generic JBIG2 和有限稀疏灰阶保护；连续灰阶、颜色管理或复杂资源保留并报告。不改变原 OCR、矢量绘制或页面顺序。
 - `set_navigation.py`：独立设置显式书签和/或标签段，缺省项保持原样，不自动插入页面、推断版权或执行 OCR。
 - `cleanup_outputs.py`：预览或 `--apply` 清理；保留 PDF、指定说明及未明确选择删除的可见备份。

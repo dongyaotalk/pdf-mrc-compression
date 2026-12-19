@@ -2,10 +2,9 @@
 
 [English](README.en.md) · [Skill 入口](SKILL.md) · [版本下载](https://github.com/dongyaotalk/pdf-mrc-compression/releases)
 
-当前版本：**[v0.3.0](https://github.com/dongyaotalk/pdf-mrc-compression/releases/tag/v0.3.0)** · [下载 ZIP](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.3.0/pdf-mrc-compression-0.3.0.zip) · [SHA256SUMS](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.3.0/SHA256SUMS)
+当前版本：**[v0.4.0](https://github.com/dongyaotalk/pdf-mrc-compression/releases/tag/v0.4.0)** · [下载 ZIP](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.4.0/pdf-mrc-compression-0.4.0.zip) · [SHA256SUMS](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.4.0/SHA256SUMS)
 
-**v0.3.0：扫描书籍工作流升级。** 新增显式 JSON 计划工具，处理页面尺寸、原生黑白编码与稀疏灰阶、书签/标签和成品清理。按任务选择验证，连续编辑可复用可靠的可见基线备份。
-详情见 [整书工作流](references/book-workflow.md) 和 [变更记录](CHANGELOG.md)。
+**v0.4.0 新增文字二值化试调。** 在同一选区比较固定阈值、Otsu 和 Wolf 的效果，放大检查细横、字腔和标点，再决定同类页面用哪组参数。详见[试调指南](references/text-tuning.md)和[变更记录](CHANGELOG.md)。
 
 面向 Codex 的扫描 PDF 优化 skill，帮助在字形、插图颜色、体积和阅读速度之间作出有证据的选择。随附工具有明确支持边界；复杂彩色扫描仍需根据样本设计 MRC 分层，不是任意书籍的一键自动分割器。
 
@@ -47,7 +46,7 @@ New-Item -ItemType Directory -Force $skillDir | Out-Null
 git clone https://github.com/dongyaotalk/pdf-mrc-compression.git (Join-Path $skillDir 'pdf-mrc-compression')
 ```
 
-也可下载 [v0.3.0 ZIP](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.3.0/pdf-mrc-compression-0.3.0.zip)，核对同页的 [SHA256SUMS](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.3.0/SHA256SUMS)，将其中的 `pdf-mrc-compression` 文件夹放入上述目录。重新打开 Codex 后，在新对话中使用：
+也可下载 [v0.4.0 ZIP](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.4.0/pdf-mrc-compression-0.4.0.zip)，核对同页的 [SHA256SUMS](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.4.0/SHA256SUMS)，将其中的 `pdf-mrc-compression` 文件夹放入上述目录。重新打开 Codex 后，在新对话中使用：
 
 ```text
 使用 $pdf-mrc-compression 评估这份扫描 PDF，保留彩色插图，
@@ -61,6 +60,17 @@ git clone https://github.com/dongyaotalk/pdf-mrc-compression.git (Join-Path $ski
 - **通过 ZIP 安装：** 下载上方新版 ZIP 并核对 `SHA256SUMS`；保留自己修改过的内容，
   用新版的 `pdf-mrc-compression` 文件夹替换旧版。无需重新下载 Python 或原生依赖。
 - 更新后重新打开 Codex，并在新对话中使用 skill。已有 PDF、历史备份和编码缓存不会自动搬动或删除。
+
+## 试用宋体细笔预设
+
+升级后原有 PDF 命令的行为不变。试调工具需要在 skill 的 Python 环境中额外安装 NumPy。准备方向正确的灰阶或 sRGB 图片，将示例坐标换成实际的左、上、右、下像素位置。用 box 框出深字浅底区域，在其中用 detail 选择要放大的字，输出到新目录。
+
+```bash
+python -m pip install "numpy>=1.23"
+python scripts/tune_text.py page.png work/sample --box 100 100 700 300 --detail 120 120 240 220 --plan references/light-song.json
+```
+
+打开 `comparison.png`，从上到下依次为原图和试调结果。[预设](references/light-song.json)会生成 1 位蒙版和 JSON 报告。试调工具不直接写入 PDF。整书复用前，先在其他同类页上复查。
 
 ## 使用提示词样例
 
@@ -196,6 +206,7 @@ Windows 使用 `py -3 -m venv .venv`，将 `.venv/bin/python` 换成 `.\.venv\Sc
 | `verify_lossless.py` | 相同返回 `0`，不一致或失败返回 `1`，参数错误返回 `2`；需要 PyMuPDF |
 | `encode_jbig2_region.py` | 二值图 → 可嵌入 PDF 的 `.jb2` 码流；需要 Pillow 和 `jbig2enc` 的 `jbig2` |
 | `normalize_pages.py` | 显式几何计划，原图不重采样；需要 PyMuPDF |
+| [`tune_text.py`](references/text-tuning.md) | 选区二值化试调与参数记录，需额外安装 NumPy |
 | `compress_scans.py` | 显式页选择、G4/generic JBIG2 与有限灰阶保护；需要 PyMuPDF、Pillow；JBIG2 另需 jbig2enc |
 | `set_navigation.py` | 独立书签/标签计划，不重编码扫描；需要 PyMuPDF |
 | `cleanup_outputs.py` | 有界清理，默认预览，`--apply` 才删除；仅需标准库 |
