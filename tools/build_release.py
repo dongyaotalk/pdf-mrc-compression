@@ -13,6 +13,8 @@ FILES = (
     'CONTRIBUTING.md', 'requirements-dev.txt',
     'tools/validate_skill.py', 'tools/build_release.py',
     '.github/workflows/ci.yml',
+    'references/light-song.json',
+    'scripts/tune_text.py', 'tests/test_tune_text.py', 'references/text-tuning.md',
     'scripts/audit_pdf.py', 'scripts/verify_lossless.py', 'scripts/encode_jbig2_region.py',
     'scripts/backup_pdf.py', 'scripts/book_utils.py',
     'scripts/normalize_pages.py', 'scripts/set_navigation.py',
