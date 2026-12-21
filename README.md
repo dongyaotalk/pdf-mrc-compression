@@ -2,9 +2,9 @@
 
 [English](README.en.md) · [Skill 入口](SKILL.md) · [版本下载](https://github.com/dongyaotalk/pdf-mrc-compression/releases)
 
-当前版本：**[v0.4.0](https://github.com/dongyaotalk/pdf-mrc-compression/releases/tag/v0.4.0)** · [下载 ZIP](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.4.0/pdf-mrc-compression-0.4.0.zip) · [SHA256SUMS](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.4.0/SHA256SUMS)
+当前版本：**[v0.5.0](https://github.com/dongyaotalk/pdf-mrc-compression/releases/tag/v0.5.0)** · [下载 ZIP](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.5.0/pdf-mrc-compression-0.5.0.zip) · [SHA256SUMS](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.5.0/SHA256SUMS)
 
-**v0.4.0 新增文字二值化试调。** 在同一选区比较固定阈值、Otsu 和 Wolf 的效果，放大检查细横、字腔和标点，再决定同类页面用哪组参数。详见[试调指南](references/text-tuning.md)和[变更记录](CHANGELOG.md)。
+**v0.5.0 新增整书分区二值化指南。** 正文、目录、脚注和夹注按字号与墨色分别试调。保留装饰底纹、影印页与难以二值化的圈号，检查行间分区及整页覆盖后再批量处理。[分区指南](references/partitioned-binarization.md) · [变更记录](CHANGELOG.md)
 
 面向 Codex 的扫描 PDF 优化 skill，帮助在字形、插图颜色、体积和阅读速度之间作出有证据的选择。随附工具有明确支持边界；复杂彩色扫描仍需根据样本设计 MRC 分层，不是任意书籍的一键自动分割器。
 
@@ -46,7 +46,7 @@ New-Item -ItemType Directory -Force $skillDir | Out-Null
 git clone https://github.com/dongyaotalk/pdf-mrc-compression.git (Join-Path $skillDir 'pdf-mrc-compression')
 ```
 
-也可下载 [v0.4.0 ZIP](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.4.0/pdf-mrc-compression-0.4.0.zip)，核对同页的 [SHA256SUMS](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.4.0/SHA256SUMS)，将其中的 `pdf-mrc-compression` 文件夹放入上述目录。重新打开 Codex 后，在新对话中使用：
+也可下载 [v0.5.0 ZIP](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.5.0/pdf-mrc-compression-0.5.0.zip)，核对同页的 [SHA256SUMS](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.5.0/SHA256SUMS)，将其中的 `pdf-mrc-compression` 文件夹放入上述目录。重新打开 Codex 后，在新对话中使用：
 
 ```text
 使用 $pdf-mrc-compression 评估这份扫描 PDF，保留彩色插图，
@@ -71,6 +71,18 @@ python scripts/tune_text.py page.png work/sample --box 100 100 700 300 --detail 
 ```
 
 打开 `comparison.png`，从上到下依次为原图和试调结果。[预设](references/light-song.json)会生成 1 位蒙版和 JSON 报告。试调工具不直接写入 PDF。整书复用前，先在其他同类页上复查。
+
+## 正文和小注分区二值化
+
+用下面的提示词启动整书处理。选区试调由 `tune_text.py` 完成，多选区合成按实际版式编排。[分区二值化指南](references/partitioned-binarization.md)
+
+```text
+使用 $pdf-mrc-compression 对 input.pdf 做分区二值化，另存到原书同一目录。
+正文、目录、脚注及同一行的夹注按字号和墨色分区调阈值。
+保留彩色封面、装饰底纹和影印附录。圈号先单独试调，字形受损时保留原灰阶。
+先试代表页，在字间或行间空白处分区，反查灰阶保护区与边界附近有没有遗漏正文。
+扩展到全书后核对新增蒙版、代表页实际渲染、页序与原有导航。
+```
 
 ## 使用提示词样例
 

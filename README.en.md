@@ -2,9 +2,9 @@
 
 [简体中文](README.md) · [Skill instructions](SKILL.md) · [Releases](https://github.com/dongyaotalk/pdf-mrc-compression/releases)
 
-Current version: **[v0.4.0](https://github.com/dongyaotalk/pdf-mrc-compression/releases/tag/v0.4.0)** · [Download ZIP](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.4.0/pdf-mrc-compression-0.4.0.zip) · [SHA256SUMS](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.4.0/SHA256SUMS)
+Current version: **[v0.5.0](https://github.com/dongyaotalk/pdf-mrc-compression/releases/tag/v0.5.0)** · [Download ZIP](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.5.0/pdf-mrc-compression-0.5.0.zip) · [SHA256SUMS](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.5.0/SHA256SUMS)
 
-**v0.4.0 adds text mask comparisons.** Compare fixed, Otsu and Wolf thresholds on the same crop. Inspect thin strokes, punctuation and counters before reusing a plan. See the [tuning guide](references/text-tuning.md) and [changelog](CHANGELOG.md).
+**v0.5.0 adds a workflow for region-based binarization across a scanned book.** Tune body text, contents pages, footnotes, and inline notes by type size and ink density. Preserve decorative textures and facsimiles, and check coverage and boundaries before processing the book. [Workflow](references/partitioned-binarization.md) · [Changelog](CHANGELOG.md)
 
 A Codex skill for scanned-PDF MRC compression, image repairs, and measured tradeoffs between size, fidelity, and rendering speed. Instructions and detailed references are in Chinese; Python CLIs provide English help and diagnostics.
 
@@ -22,8 +22,8 @@ git clone https://github.com/dongyaotalk/pdf-mrc-compression.git \
   "${CODEX_HOME:-$HOME/.codex}/skills/pdf-mrc-compression"
 ```
 
-Alternatively, download the [v0.4.0 ZIP](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.4.0/pdf-mrc-compression-0.4.0.zip), verify it
-against [SHA256SUMS](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.4.0/SHA256SUMS), and extract its `pdf-mrc-compression` directory into your
+Alternatively, download the [v0.5.0 ZIP](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.5.0/pdf-mrc-compression-0.5.0.zip), verify it
+against [SHA256SUMS](https://github.com/dongyaotalk/pdf-mrc-compression/releases/download/v0.5.0/SHA256SUMS), and extract its `pdf-mrc-compression` directory into your
 skills directory. Reopen Codex and invoke it in a new chat:
 
 ```text
@@ -53,6 +53,18 @@ python scripts/tune_text.py page.png work/sample --box 100 100 700 300 --detail 
 ```
 
 Inspect `comparison.png` from top to bottom, starting with the original. The [preset](references/light-song.json) produces a 1-bit mask and a JSON report. The tool leaves PDF assembly to a separate step. Validate the preset on other pages before applying it widely.
+
+## Region-based binarization for mixed text sizes
+
+Use this prompt when a book contains body text, faint notes, and elements that need grayscale protection. The existing `tune_text.py` compares selected regions. Combining the resulting masks follows the scanned book’s layout. [Region-based workflow](references/partitioned-binarization.md)
+
+```text
+Use $pdf-mrc-compression to binarize input.pdf by region and save a new PDF beside it.
+Tune body text, contents pages, footnotes, and inline notes by type size and ink density.
+Preserve decorative textures, color covers, and facsimiles. Test faint circled numbers separately and keep their grayscale if their shapes degrade.
+Start with representative pages. Put boundaries in whitespace and check preserved strips and boundaries for missed body text.
+After processing the book, verify installed masks, representative renders, page order, and existing navigation.
+```
 
 ## Example prompts
 

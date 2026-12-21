@@ -1,6 +1,6 @@
 ---
 name: pdf-mrc-compression
-description: 评估和优化扫描书籍 PDF：MRC 分层、原生黑白编码、灰阶保护、画面修复、页面尺寸、书签与页码标签，以及成品清理。也适用于已有 MRC 的无损优化和封面拆分；不将原生文字或矢量 PDF 整本栅格化。
+description: 评估和优化扫描书籍 PDF：MRC 分层、分区二值化、原生黑白编码、灰阶保护、画面修复、页面尺寸、书签与页码标签，以及成品清理。也适用于已有 MRC 的无损优化和封面拆分；不将原生文字或矢量 PDF 整本栅格化。
 ---
 
 # 扫描书籍 PDF 优化
@@ -13,6 +13,7 @@ description: 评估和优化扫描书籍 PDF：MRC 分层、原生黑白编码�
 |---|---|
 | 审计、先给方案、暂不压缩 | 只读检查，按要求保存报告；不修改 PDF |
 | 压缩、修复画面、比较两版 | 审计与代表性样本后处理适合页，读 [分层与修复](references/segmentation-and-repairs.md) |
+| 同页混排正文、夹注、脚注或装饰 | 读 [分区二值化](references/partitioned-binarization.md)，按字号和墨色试调，检查保护区与文字覆盖后再批量处理 |
 | 整套扫描书优化 | 读 [书籍工作流](references/book-workflow.md)，沿用已确认的前册策略，处理真正的差异 |
 | 尺寸异常、封面过大、旋转错误 | 读 [页面几何](references/page-geometry.md)；拆书衣或替换封面另读 [封面](references/covers.md) |
 | 补书签、改页码标签 | 读 [导航与标签](references/navigation-and-labels.md)，仅修改所需元数据，不重新压缩正文 |
